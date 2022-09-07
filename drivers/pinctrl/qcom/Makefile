@@ -8,6 +8,7 @@ obj-$(CONFIG_PINCTRL_NIOBE)	+= pinctrl-niobe.o
 obj-$(CONFIG_PINCTRL_SERAPH)    += pinctrl-seraph.o
 obj-$(CONFIG_PINCTRL_CLIFFS)    += pinctrl-cliffs.o
 obj-$(CONFIG_PINCTRL_KALAMA)	+= pinctrl-kalama.o
+obj-$(CONFIG_PINCTRL_KONA)	+= pinctrl-kona.o
 obj-$(CONFIG_PINCTRL_BLAIR)	+= pinctrl-blair.o
 obj-$(CONFIG_PINCTRL_HOLI)	+= pinctrl-holi.o
 obj-$(CONFIG_PINCTRL_PITTI)    += pinctrl-pitti.o
