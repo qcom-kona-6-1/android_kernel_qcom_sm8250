@@ -2217,6 +2217,16 @@ int clk_lucid_5lpe_pll_configure(struct clk_alpha_pll *pll,
 }
 EXPORT_SYMBOL_GPL(clk_lucid_5lpe_pll_configure);
 
+static void clk_alpha_pll_custom_configure(struct clk_alpha_pll *pll,
+		struct regmap *regmap, const struct alpha_pll_config *config)
+{
+	int i;
+
+	for (i = 0; i < config->num_custom_reg; i++)
+		regmap_write(regmap, pll->offset + config->custom_reg_offset[i],
+				config->custom_reg_val[i]);
+}
+
 /**
  * clk_trion_pll_configure - configure the trion pll
  *
@@ -2262,6 +2272,8 @@ void clk_trion_pll_configure(struct clk_alpha_pll *pll, struct regmap *regmap,
 					config->test_ctl_hi_val);
 	clk_alpha_pll_write_config(regmap, PLL_TEST_CTL_U1(pll),
 					config->test_ctl_hi1_val);
+
+	clk_alpha_pll_custom_configure(pll, regmap, config);
 
 	regmap_update_bits(regmap, PLL_MODE(pll), PLL_UPDATE_BYPASS,
 			   PLL_UPDATE_BYPASS);
