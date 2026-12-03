@@ -356,6 +356,8 @@ struct ufs_hba_variant_ops {
 	int	(*get_outstanding_cqs)(struct ufs_hba *hba,
 				       unsigned long *ocqs);
 	int	(*config_esi)(struct ufs_hba *hba);
+	int	(*ioctl)(struct ufs_hba *hba, struct scsi_device *sdev,
+			 unsigned int cmd, void __user *buf);
 };
 
 /* clock gating state  */

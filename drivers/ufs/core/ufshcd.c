@@ -9036,6 +9036,16 @@ static struct ufs_hba_variant_params ufs_hba_vps = {
 	.ondemand_data.downdifferential	= 5,
 };
 
+static int ufshcd_ioctl(struct scsi_device *sdev, unsigned int cmd,
+			void __user *buf)
+{
+	struct ufs_hba *hba = shost_priv(sdev->host);
+
+	if (!hba->vops || !hba->vops->ioctl)
+		return -ENOIOCTLCMD;
+	return hba->vops->ioctl(hba, sdev, cmd, buf);
+}
+
 static struct scsi_host_template ufshcd_driver_template = {
 	.module			= THIS_MODULE,
 	.name			= UFSHCD,
@@ -9051,6 +9061,10 @@ static struct scsi_host_template ufshcd_driver_template = {
 	.eh_device_reset_handler = ufshcd_eh_device_reset_handler,
 	.eh_host_reset_handler   = ufshcd_eh_host_reset_handler,
 	.eh_timed_out		= ufshcd_eh_timed_out,
+	.ioctl			= ufshcd_ioctl,
+#ifdef CONFIG_COMPAT
+	.compat_ioctl		= ufshcd_ioctl,
+#endif
 	.this_id		= -1,
 	.sg_tablesize		= SG_ALL,
 	.cmd_per_lun		= UFSHCD_CMD_PER_LUN,
