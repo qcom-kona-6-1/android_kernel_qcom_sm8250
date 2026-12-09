@@ -895,6 +895,8 @@ fail:
 		destroy_workqueue(host_ctx->wq_pri);
 	if (host_ctx->notif_hdle)
 		qcom_unregister_ssr_notifier(host_ctx->notif_hdle, &host_ctx->nb);
+	atomic_notifier_chain_unregister(&panic_notifier_list,
+					 &host_ctx->panic_nb);
 	unregister_reboot_notifier(&host_ctx->reboot_nb);
 	mutex_destroy(&host_ctx->lock);
 	return ret;
@@ -911,6 +913,8 @@ void npu_host_deinit(struct npu_device *npu_dev)
 	destroy_workqueue(host_ctx->wq);
 	destroy_workqueue(host_ctx->wq_pri);
 	subsys_notif_unregister_notifier(host_ctx->notif_hdle, &host_ctx->nb);
+	atomic_notifier_chain_unregister(&panic_notifier_list,
+					 &host_ctx->panic_nb);
 	unregister_reboot_notifier(&host_ctx->reboot_nb);
 	mutex_destroy(&host_ctx->lock);
 }

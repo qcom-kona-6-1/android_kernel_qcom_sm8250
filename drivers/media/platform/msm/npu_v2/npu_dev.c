@@ -2585,24 +2585,27 @@ static int npu_probe(struct platform_device *pdev)
 			dev_err(&pdev->dev,
 				"npu: failed to register npu as cooling device\n");
 			rc = PTR_ERR(tcdev);
-			goto error_driver_init;
+			goto error_host_deinit;
 		}
 		npu_dev->tcdev = tcdev;
 	}
 
 	rc = npu_cdsprm_cxlimit_init(npu_dev);
 	if (rc)
-		goto error_driver_init;
+		goto error_host_deinit;
 
 	g_npu_dev = npu_dev;
 
 	NPU_DBG("%s success, rc:%d", __func__, rc);
 
 	return rc;
-error_driver_init:
+error_host_deinit:
 	npu_cdsprm_cxlimit_deinit(npu_dev);
 	if (npu_dev->tcdev)
 		thermal_cooling_device_unregister(npu_dev->tcdev);
+	/* notifiers and workqueues point into devm memory freed on return */
+	npu_host_deinit(npu_dev);
+error_driver_init:
 	sysfs_remove_group(&npu_dev->device->kobj, &npu_fs_attr_group);
 error_res_init:
 	cdev_del(&npu_dev->cdev);
