@@ -20,7 +20,6 @@
 #include "clk-regmap-divider.h"
 #include "common.h"
 #include "reset.h"
-#include "gdsc.h"
 #include "vdd-level.h"
 
 static DEFINE_VDD_REGULATORS(vdd_mm, VDD_NOMINAL + 1, 1, vdd_corner);
@@ -452,46 +451,6 @@ static struct clk_branch video_cc_sleep_clk = {
 	},
 };
 
-static struct gdsc mvs0c_gdsc = {
-	.gdscr = 0xbf8,
-	.pd = {
-		.name = "mvs0c_gdsc",
-	},
-	.flags = 0,
-	.pwrsts = PWRSTS_OFF_ON,
-	.supply = "mmcx",
-};
-
-static struct gdsc mvs1c_gdsc = {
-	.gdscr = 0xc98,
-	.pd = {
-		.name = "mvs1c_gdsc",
-	},
-	.flags = 0,
-	.pwrsts = PWRSTS_OFF_ON,
-	.supply = "mmcx",
-};
-
-static struct gdsc mvs0_gdsc = {
-	.gdscr = 0xd18,
-	.pd = {
-		.name = "mvs0_gdsc",
-	},
-	.flags = HW_CTRL,
-	.pwrsts = PWRSTS_OFF_ON,
-	.supply = "mmcx",
-};
-
-static struct gdsc mvs1_gdsc = {
-	.gdscr = 0xd98,
-	.pd = {
-		.name = "mvs1_gdsc",
-	},
-	.flags = HW_CTRL,
-	.pwrsts = PWRSTS_OFF_ON,
-	.supply = "mmcx",
-};
-
 static struct clk_regmap *video_cc_sm8250_clocks[] = {
 	[VIDEO_CC_AHB_CLK_SRC] = &video_cc_ahb_clk_src.clkr,
 	[VIDEO_CC_MVS0_CLK] = &video_cc_mvs0_clk.clkr,
@@ -522,13 +481,6 @@ static const struct qcom_reset_map video_cc_sm8250_resets[] = {
 	[CVP_VIDEO_CC_MVS1C_BCR] = { 0xc94 },
 };
 
-static struct gdsc *video_cc_sm8250_gdscs[] = {
-	[MVS0C_GDSC] = &mvs0c_gdsc,
-	[MVS1C_GDSC] = &mvs1c_gdsc,
-	[MVS0_GDSC] = &mvs0_gdsc,
-	[MVS1_GDSC] = &mvs1_gdsc,
-};
-
 static const struct regmap_config video_cc_sm8250_regmap_config = {
 	.reg_bits = 32,
 	.reg_stride = 4,
@@ -537,14 +489,13 @@ static const struct regmap_config video_cc_sm8250_regmap_config = {
 	.fast_io = true,
 };
 
+/* No GDSC genpds: the kona DT gdsc-regulators own these GDSCRs. */
 static struct qcom_cc_desc video_cc_sm8250_desc = {
 	.config = &video_cc_sm8250_regmap_config,
 	.clks = video_cc_sm8250_clocks,
 	.num_clks = ARRAY_SIZE(video_cc_sm8250_clocks),
 	.resets = video_cc_sm8250_resets,
 	.num_resets = ARRAY_SIZE(video_cc_sm8250_resets),
-	.gdscs = video_cc_sm8250_gdscs,
-	.num_gdscs = ARRAY_SIZE(video_cc_sm8250_gdscs),
 	.clk_regulators = video_cc_sm8250_regulators,
 	.num_clk_regulators = ARRAY_SIZE(video_cc_sm8250_regulators),
 };

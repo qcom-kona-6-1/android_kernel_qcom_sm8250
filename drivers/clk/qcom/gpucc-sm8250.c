@@ -18,7 +18,6 @@
 #include "clk-rcg.h"
 #include "clk-regmap.h"
 #include "reset.h"
-#include "gdsc.h"
 #include "vdd-level.h"
 
 #define CX_GMU_CBCR_SLEEP_MASK		0xf
@@ -258,27 +257,6 @@ static struct clk_branch gpu_cc_sleep_clk = {
 	},
 };
 
-static struct gdsc gpu_cx_gdsc = {
-	.gdscr = 0x106c,
-	.gds_hw_ctrl = 0x1540,
-	.pd = {
-		.name = "gpu_cx_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = VOTABLE,
-};
-
-static struct gdsc gpu_gx_gdsc = {
-	.gdscr = 0x100c,
-	.clamp_io_ctrl = 0x1508,
-	.pd = {
-		.name = "gpu_gx_gdsc",
-		.power_on = gdsc_gx_do_nothing_enable,
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = CLAMP_IO | AON_RESET | POLL_CFG_GDSCR,
-};
-
 static struct clk_regmap *gpu_cc_sm8250_clocks[] = {
 	[GPU_CC_CRC_AHB_CLK] = &gpu_cc_crc_ahb_clk.clkr,
 	[GPU_CC_CX_GMU_CLK] = &gpu_cc_cx_gmu_clk.clkr,
@@ -302,11 +280,6 @@ static const struct qcom_reset_map gpu_cc_sm8250_resets[] = {
 	[GPUCC_GPU_CC_XO_BCR] = { 0x1000 },
 };
 
-static struct gdsc *gpu_cc_sm8250_gdscs[] = {
-	[GPU_CX_GDSC] = &gpu_cx_gdsc,
-	[GPU_GX_GDSC] = &gpu_gx_gdsc,
-};
-
 static const struct regmap_config gpu_cc_sm8250_regmap_config = {
 	.reg_bits = 32,
 	.reg_stride = 4,
@@ -315,14 +288,13 @@ static const struct regmap_config gpu_cc_sm8250_regmap_config = {
 	.fast_io = true,
 };
 
+/* No GDSC genpds: the kona DT gdsc-regulators own these GDSCRs. */
 static const struct qcom_cc_desc gpu_cc_sm8250_desc = {
 	.config = &gpu_cc_sm8250_regmap_config,
 	.clks = gpu_cc_sm8250_clocks,
 	.num_clks = ARRAY_SIZE(gpu_cc_sm8250_clocks),
 	.resets = gpu_cc_sm8250_resets,
 	.num_resets = ARRAY_SIZE(gpu_cc_sm8250_resets),
-	.gdscs = gpu_cc_sm8250_gdscs,
-	.num_gdscs = ARRAY_SIZE(gpu_cc_sm8250_gdscs),
 	.clk_regulators = gpu_cc_sm8250_regulators,
 	.num_clk_regulators = ARRAY_SIZE(gpu_cc_sm8250_regulators),
 };

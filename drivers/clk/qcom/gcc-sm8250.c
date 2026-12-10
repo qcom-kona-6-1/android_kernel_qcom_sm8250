@@ -21,7 +21,6 @@
 #include "clk-regmap-divider.h"
 #include "clk-regmap-mux.h"
 #include "common.h"
-#include "gdsc.h"
 #include "reset.h"
 #include "vdd-level.h"
 
@@ -4002,98 +4001,6 @@ static struct clk_branch gcc_video_axi1_clk = {
 	},
 };
 
-static struct gdsc pcie_0_gdsc = {
-	.gdscr = 0x6b004,
-	.pd = {
-		.name = "pcie_0_gdsc",
-	},
-	.pwrsts = PWRSTS_RET_ON,
-};
-
-static struct gdsc pcie_1_gdsc = {
-	.gdscr = 0x8d004,
-	.pd = {
-		.name = "pcie_1_gdsc",
-	},
-	.pwrsts = PWRSTS_RET_ON,
-};
-
-static struct gdsc pcie_2_gdsc = {
-	.gdscr = 0x6004,
-	.pd = {
-		.name = "pcie_2_gdsc",
-	},
-	.pwrsts = PWRSTS_RET_ON,
-};
-
-static struct gdsc ufs_card_gdsc = {
-	.gdscr = 0x75004,
-	.pd = {
-		.name = "ufs_card_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-};
-
-static struct gdsc ufs_phy_gdsc = {
-	.gdscr = 0x77004,
-	.pd = {
-		.name = "ufs_phy_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-};
-
-static struct gdsc usb30_prim_gdsc = {
-	.gdscr = 0xf004,
-	.pd = {
-		.name = "usb30_prim_gdsc",
-	},
-	.pwrsts = PWRSTS_RET_ON,
-};
-
-static struct gdsc usb30_sec_gdsc = {
-	.gdscr = 0x10004,
-	.pd = {
-		.name = "usb30_sec_gdsc",
-	},
-	.pwrsts = PWRSTS_RET_ON,
-};
-
-static struct gdsc hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc = {
-	.gdscr = 0x7d050,
-	.pd = {
-		.name = "hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = VOTABLE,
-};
-
-static struct gdsc hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc = {
-	.gdscr = 0x7d058,
-	.pd = {
-		.name = "hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = VOTABLE,
-};
-
-static struct gdsc hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc = {
-	.gdscr = 0x7d054,
-	.pd = {
-		.name = "hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = VOTABLE,
-};
-
-static struct gdsc hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc = {
-	.gdscr = 0x7d06c,
-	.pd = {
-		.name = "hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = VOTABLE,
-};
-
 static struct clk_regmap *gcc_sm8250_clocks[] = {
 	[GCC_AGGRE_NOC_PCIE_TBU_CLK] = &gcc_aggre_noc_pcie_tbu_clk.clkr,
 	[GCC_AGGRE_UFS_CARD_AXI_CLK] = &gcc_aggre_ufs_card_axi_clk.clkr,
@@ -4299,24 +4206,6 @@ static struct clk_regmap *gcc_sm8250_clocks[] = {
 	[GPLL9] = &gpll9.clkr,
 };
 
-static struct gdsc *gcc_sm8250_gdscs[] = {
-	[PCIE_0_GDSC] = &pcie_0_gdsc,
-	[PCIE_1_GDSC] = &pcie_1_gdsc,
-	[PCIE_2_GDSC] = &pcie_2_gdsc,
-	[UFS_CARD_GDSC] = &ufs_card_gdsc,
-	[UFS_PHY_GDSC] = &ufs_phy_gdsc,
-	[USB30_PRIM_GDSC] = &usb30_prim_gdsc,
-	[USB30_SEC_GDSC] = &usb30_sec_gdsc,
-	[HLOS1_VOTE_MMNOC_MMU_TBU_HF0_GDSC] =
-					&hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc,
-	[HLOS1_VOTE_MMNOC_MMU_TBU_HF1_GDSC] =
-					&hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc,
-	[HLOS1_VOTE_MMNOC_MMU_TBU_SF0_GDSC] =
-					&hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc,
-	[HLOS1_VOTE_MMNOC_MMU_TBU_SF1_GDSC] =
-					&hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc,
-};
-
 static const struct qcom_reset_map gcc_sm8250_resets[] = {
 	[GCC_GPU_BCR] = { 0x71000 },
 	[GCC_MMSS_BCR] = { 0xb000 },
@@ -4396,14 +4285,13 @@ static const struct regmap_config gcc_sm8250_regmap_config = {
 	.fast_io = true,
 };
 
+/* No GDSC genpds: the kona DT gdsc-regulators own these GDSCRs. */
 static const struct qcom_cc_desc gcc_sm8250_desc = {
 	.config = &gcc_sm8250_regmap_config,
 	.clks = gcc_sm8250_clocks,
 	.num_clks = ARRAY_SIZE(gcc_sm8250_clocks),
 	.resets = gcc_sm8250_resets,
 	.num_resets = ARRAY_SIZE(gcc_sm8250_resets),
-	.gdscs = gcc_sm8250_gdscs,
-	.num_gdscs = ARRAY_SIZE(gcc_sm8250_gdscs),
 	.clk_regulators = gcc_sm8250_regulators,
 	.num_clk_regulators = ARRAY_SIZE(gcc_sm8250_regulators),
 };
