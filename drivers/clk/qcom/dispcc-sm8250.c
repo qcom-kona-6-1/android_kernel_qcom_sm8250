@@ -18,7 +18,6 @@
 #include "clk-rcg.h"
 #include "clk-regmap-divider.h"
 #include "common.h"
-#include "gdsc.h"
 #include "reset.h"
 #include "clk-pm.h"
 #include "vdd-level.h"
@@ -1546,19 +1545,6 @@ static struct clk_branch disp_cc_sleep_clk = {
 	},
 };
 
-static struct gdsc mdss_gdsc = {
-	.gdscr = 0x3000,
-	.en_rest_wait_val = 0x2,
-	.en_few_wait_val = 0x2,
-	.clk_dis_wait_val = 0xf,
-	.pd = {
-		.name = "mdss_gdsc",
-	},
-	.pwrsts = PWRSTS_OFF_ON,
-	.flags = 0,
-	.supply = "mmcx",
-};
-
 static struct critical_clk_offset critical_clk_list[] = {
 	{ .offset = 0x8000, .mask = BIT(4) },
 	{ .offset = 0x605c, .mask = BIT(0) },
@@ -1633,10 +1619,6 @@ static const struct qcom_reset_map disp_cc_sm8250_resets[] = {
 	[DISP_CC_MDSS_RSCC_BCR] = { 0x4000 },
 };
 
-static struct gdsc *disp_cc_sm8250_gdscs[] = {
-	[MDSS_GDSC] = &mdss_gdsc,
-};
-
 static const struct regmap_config disp_cc_sm8250_regmap_config = {
 	.reg_bits	= 32,
 	.reg_stride	= 4,
@@ -1645,6 +1627,7 @@ static const struct regmap_config disp_cc_sm8250_regmap_config = {
 	.fast_io	= true,
 };
 
+/* No MDSS GDSC genpd: the kona DT gdsc-regulator (mdss_core_gdsc) owns GDSCR 0x3000. */
 static struct qcom_cc_desc disp_cc_sm8250_desc = {
 	.config = &disp_cc_sm8250_regmap_config,
 	.clks = disp_cc_sm8250_clocks,
@@ -1653,8 +1636,6 @@ static struct qcom_cc_desc disp_cc_sm8250_desc = {
 	.num_clk_regulators = ARRAY_SIZE(disp_cc_sm8250_regulators),
 	.resets = disp_cc_sm8250_resets,
 	.num_resets = ARRAY_SIZE(disp_cc_sm8250_resets),
-	.gdscs = disp_cc_sm8250_gdscs,
-	.num_gdscs = ARRAY_SIZE(disp_cc_sm8250_gdscs),
 	.critical_clk_en = critical_clk_list,
 	.num_critical_clk = ARRAY_SIZE(critical_clk_list),
 };
