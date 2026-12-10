@@ -5339,11 +5339,11 @@ ufs_qcom_query_ioctl(struct ufs_hba *hba, u8 lun, void __user *buffer)
 		goto out;
 	}
 
-	err = copy_from_user(ioctl_data, buffer,
-			     sizeof(struct ufs_ioctl_query_data));
-	if (err) {
-		dev_err(hba->dev, "%s: Failed copying buffer from user, err %d\n",
-			__func__, err);
+	if (copy_from_user(ioctl_data, buffer,
+			   sizeof(struct ufs_ioctl_query_data))) {
+		dev_err(hba->dev, "%s: Failed copying buffer from user\n",
+			__func__);
+		err = -EFAULT;
 		goto out_release_mem;
 	}
 
@@ -5412,13 +5412,12 @@ ufs_qcom_query_ioctl(struct ufs_hba *hba, u8 lun, void __user *buffer)
 		break;
 
 	case UPIU_QUERY_OPCODE_WRITE_ATTR:
-		err = copy_from_user(&att,
-				     buffer +
-				     sizeof(struct ufs_ioctl_query_data),
-				     sizeof(u32));
-		if (err) {
-			dev_err(hba->dev, "%s: Failed copying buffer from user, err %d\n",
-				__func__, err);
+		if (copy_from_user(&att,
+				   buffer + sizeof(struct ufs_ioctl_query_data),
+				   sizeof(u32))) {
+			dev_err(hba->dev, "%s: Failed copying buffer from user\n",
+				__func__);
+			err = -EFAULT;
 			goto out_release_mem;
 		}
 
@@ -5486,16 +5485,14 @@ ufs_qcom_query_ioctl(struct ufs_hba *hba, u8 lun, void __user *buffer)
 		goto out_einval;
 	}
 
-	err = copy_to_user(buffer, ioctl_data,
-			   sizeof(struct ufs_ioctl_query_data));
-	if (err)
-		dev_err(hba->dev, "%s: Failed copying back to user.\n",
+	if (copy_to_user(buffer, ioctl_data,
+			 sizeof(struct ufs_ioctl_query_data)) ||
+	    copy_to_user(buffer + sizeof(struct ufs_ioctl_query_data),
+			 data_ptr, ioctl_data->buf_size)) {
+		dev_err(hba->dev, "%s: Failed copying back to user\n",
 			__func__);
-	err = copy_to_user(buffer + sizeof(struct ufs_ioctl_query_data),
-			   data_ptr, ioctl_data->buf_size);
-	if (err)
-		dev_err(hba->dev, "%s: err %d copying back to user.\n",
-			__func__, err);
+		err = -EFAULT;
+	}
 	goto out_release_mem;
 
 out_einval:
