@@ -360,14 +360,14 @@ static int sensors_ssc_probe(struct platform_device *pdev)
 	rproc_phandle = be32_to_cpup(prop->value);
 	slpi = rproc_get_by_phandle(rproc_phandle);
 	if (!slpi) {
-		dev_err(&pdev->dev, "fail to get rproc\n", __func__);
+		dev_err(&pdev->dev, "%s: fail to get rproc\n", __func__);
 		return -EPROBE_DEFER;
 	}
 
 	ret = slpi_loader_init_sysfs(pdev);
 
 	if (ret) {
-		dev_err(&pdev->dev, "%s: Error in initing sysfs, err:\n", __func__, ret);
+		dev_err(&pdev->dev, "%s: Error in initing sysfs, err: %d\n", __func__, ret);
 		return ret;
 	}
 
