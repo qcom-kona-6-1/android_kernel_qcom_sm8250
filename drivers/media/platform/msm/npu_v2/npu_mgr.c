@@ -13,7 +13,6 @@
 #include "npu_hw.h"
 #include "npu_host_ipc.h"
 #include "npu_common.h"
-#include <soc/qcom/subsystem_notif.h>
 #include <linux/remoteproc/qcom_rproc.h>
 #include <linux/panic_notifier.h>
 #include <linux/reboot.h>
@@ -643,7 +642,7 @@ static int npu_notifier_cb(struct notifier_block *this, unsigned long code,
 	struct npu_device *npu_dev = host_ctx->npu_dev;
 	uint32_t reg_val;
 
-	NPU_DBG("notifier code %d\n", code);
+	NPU_DBG("notifier code %lu\n", code);
 	switch (code) {
 	case QCOM_SSR_BEFORE_POWERUP:
 	{
@@ -751,7 +750,7 @@ static int npu_reboot_handler(struct notifier_block *this,
 	struct npu_host_ctx *host_ctx =
 		container_of(this, struct npu_host_ctx, reboot_nb);
 
-	NPU_INFO("Device is rebooting with code %d\n", code);
+	NPU_INFO("Device is rebooting with code %lu\n", code);
 
 	if ((code == NOTIFY_DONE) || (code == SYS_POWER_OFF)) {
 		mutex_lock(&host_ctx->lock);
@@ -912,7 +911,7 @@ void npu_host_deinit(struct npu_device *npu_dev)
 	kmem_cache_destroy(host_ctx->misc_cmd_cache);
 	destroy_workqueue(host_ctx->wq);
 	destroy_workqueue(host_ctx->wq_pri);
-	subsys_notif_unregister_notifier(host_ctx->notif_hdle, &host_ctx->nb);
+	qcom_unregister_ssr_notifier(host_ctx->notif_hdle, &host_ctx->nb);
 	atomic_notifier_chain_unregister(&panic_notifier_list,
 					 &host_ctx->panic_nb);
 	unregister_reboot_notifier(&host_ctx->reboot_nb);
